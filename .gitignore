@@ -5,3 +5,8 @@ playwright-report
 .DS_Store
 tofu-dash-static.zip
 screenshots/
+# Kept on the author's machine only: scenes that tools/*.py write again, and backups of the old edition.
+*.blend
+*.blend1
+art/soma/
+docs/handover/

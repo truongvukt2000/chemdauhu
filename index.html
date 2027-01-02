@@ -6,13 +6,236 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
-    <meta name="theme-color" content="#321628" />
+    <meta name="theme-color" content="#0d0d0b" />
+    <meta
+      name="description"
+      content="Bạn là miếng đậu phụ. Ba mét nữa là tới đầu bếp, và dao đang bay tới."
+    />
     <link rel="icon" type="image/svg+xml" href="/tofu.svg" />
-    <title>TOFU DASH – Cuộc đào tẩu của đậu phụ</title>
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="/chef.glb" crossorigin />
+    <link rel="preload" as="fetch" type="model/gltf-binary" href="/kitchen/kitchen.glb" crossorigin />
+    <style>
+      body {
+        background: #000;
+      }
+      #loading,
+      #fault {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: start;
+        background: #0d0d0b;
+        color: #f4efe4;
+        font:
+          500 14px/1.6 system-ui,
+          sans-serif;
+        letter-spacing: 0.02em;
+        padding: 28px;
+      }
+      #loading img,
+      #fault img {
+        width: 44px;
+        height: 44px;
+        margin: 0 0 20px -10px;
+      }
+      #loading b,
+      #fault b {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+      }
+      #loading span {
+        color: #f4efe499;
+      }
+      /* A hairline that keeps moving, because nobody can say how long a download takes. */
+      #loading i {
+        position: relative;
+        width: 196px;
+        height: 1px;
+        margin: 18px 0 0;
+        background: #f4efe42e;
+        overflow: hidden;
+      }
+      #loading i:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #f4efe4;
+        animation: load 1.9s ease-in-out infinite;
+      }
+      @keyframes load {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(100%);
+        }
+      }
+      #fault {
+        z-index: 20;
+        touch-action: auto;
+      }
+      #fault[hidden] {
+        display: none;
+      }
+      /* A quick driver reset restores itself. Block input at once, but explain only if it lasts. */
+      #fault[data-kind='context'] {
+        animation: fault-in 0.25s 0.8s backwards;
+      }
+      @keyframes fault-in {
+        from {
+          opacity: 0;
+        }
+      }
+      #fault p {
+        margin: 14px 0 0;
+        max-width: 34em;
+      }
+      #fault p[lang='en'] {
+        color: #f4efe499;
+        margin-top: 8px;
+      }
+      #fault button {
+        font: inherit;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        border: 0;
+        border-radius: 0;
+        min-height: 46px;
+        margin-top: 24px;
+        padding: 0 34px;
+        background: #f4efe4;
+        color: #0d0d0b;
+      }
+      #fault button:focus {
+        outline: none;
+      }
+      .keyboard #fault button:focus-visible {
+        outline: 2px solid #e8573c;
+        outline-offset: 3px;
+      }
+    </style>
+    <script>
+      // Plain script on purpose: it must still explain itself when the game's own modules fail to load.
+      // Both languages show at once, because the language switch lives inside the game that did not start.
+      ;(function () {
+        var texts = {
+          webgl: [
+            'Trình duyệt chưa bật được WebGL 2. Hãy bật tăng tốc đồ họa (hardware acceleration) hoặc đổi trình duyệt rồi thử lại.',
+            'WebGL 2 could not start. Turn on hardware acceleration or try another browser, then retry.',
+          ],
+          context: [
+            'Trình duyệt vừa ngắt đồ họa 3D. Lượt chơi đã tạm dừng. Nếu hình chưa trở lại sau vài giây, hãy thử lại.',
+            'The browser paused 3D graphics. Your game is on hold. If the picture does not return in a few seconds, retry.',
+          ],
+          load: [
+            'Chưa tải được gian bếp 3D. Hãy kiểm tra kết nối rồi thử lại.',
+            'The 3D kitchen did not load. Check your connection, then retry.',
+          ],
+          crash: [
+            'Lượt chơi gặp lỗi và phải dừng. Kỷ lục đã lưu vẫn còn. Hãy thử lại.',
+            'The game hit an error and had to stop. Saved records are safe. Please retry.',
+          ],
+          slow: [
+            'Gian bếp tải lâu hơn bình thường. Bạn có thể chờ thêm hoặc thử lại.',
+            'The kitchen is taking longer than usual. You can keep waiting or retry.',
+          ],
+        }
+        var shown = '',
+          before = null
+        window.fault = function (kind) {
+          // A hard failure outranks the "still loading" hint.
+          if (kind === 'slow' && shown) return
+          shown = kind || ''
+          var box = document.getElementById('fault')
+          if (!box) return
+          box.hidden = !kind
+          if (kind && !box.contains(document.activeElement)) before = document.activeElement
+          // Keep the keyboard out of the menu behind the message.
+          document.getElementById('ui').inert = !!kind
+          if (!kind) {
+            // Back to where the player was.
+            if (before && before.isConnected) before.focus({ preventScroll: true })
+            before = null
+            return
+          }
+          box.dataset.kind = kind
+          var lines = box.querySelectorAll('p')
+          lines[0].textContent = texts[kind][0]
+          lines[1].textContent = texts[kind][1]
+          box.querySelector('button').focus({ preventScroll: true })
+        }
+        // Script and module errors do not bubble, so listen while they are captured.
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (e.target instanceof HTMLScriptElement && document.getElementById('loading'))
+              window.fault('load')
+          },
+          true,
+        )
+        // The focus frame is for people who steer with the keyboard. A panel that takes the focus by itself
+        // must not show it after a run with the mouse.
+        var page = document.documentElement.classList
+        addEventListener(
+          'keydown',
+          function () {
+            page.add('keyboard')
+          },
+          true,
+        )
+        addEventListener(
+          'pointerdown',
+          function () {
+            page.remove('keyboard')
+          },
+          true,
+        )
+        addEventListener(
+          'pointermove',
+          function (e) {
+            if (e.movementX || e.movementY) page.remove('keyboard')
+          },
+          true,
+        )
+        setTimeout(function () {
+          if (document.getElementById('loading')) window.fault('slow')
+        }, 15000)
+      })()
+    </script>
+    <title>TOFU DASH – Ba mét tới đầu bếp</title>
   </head>
   <body style="margin: 0; touch-action: none; overflow: hidden">
     <canvas></canvas>
-    <div id="ui"></div>
+    <div id="ui">
+      <div id="loading" role="status" aria-live="polite">
+        <img src="/tofu.svg" alt="" /><b>TOFU DASH</b> <span>Đang mài dao…</span><i></i>
+        <script>
+          // The saved language, before the game itself is there to ask.
+          try {
+            if (JSON.parse(localStorage.getItem('tofu-dash:v2')).lang === 'en') {
+              document.documentElement.lang = 'en'
+              document.querySelector('#loading span').textContent = 'Sharpening the knives…'
+            }
+          } catch (e) {}
+        </script>
+        <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
+      </div>
+    </div>
+    <div
+      id="fault"
+      role="alertdialog"
+      aria-labelledby="fault-title"
+      aria-describedby="fault-vi fault-en"
+      hidden
+    >
+      <img src="/tofu.svg" alt="" /><b id="fault-title">TOFU DASH</b>
+      <p lang="vi" id="fault-vi"></p>
+      <p lang="en" id="fault-en"></p>
+      <button type="button" onclick="location.reload()">Thử lại · Retry</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

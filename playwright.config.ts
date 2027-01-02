@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 150000,
   use: { baseURL: 'http://127.0.0.1:5186', channel: 'chromium' },
   webServer: {
-    command: 'npm run dev -- --mode e2e --host 127.0.0.1 --port 5186 --strictPort',
+    command: 'npm run dev -- --mode e2e --host 127.0.0.1 --port 5186 --strictPort --bypass-lock',
     url: 'http://127.0.0.1:5186',
   },
   projects: [

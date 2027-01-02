@@ -1,3 +1,25 @@
-Phông art/kitchen.png (bản WebP tại public/kitchen.webp) do ImageGen tích hợp tạo cho trò chơi. Prompt gốc
+# Tài sản hình ảnh
 
-Wide 2:1 landscape background plate for an original whimsical premium 3D arcade cooking game. Straight-on view of the cozy interior back wall of a tiny Japanese izakaya kitchen at night from a seated customer's perspective. High quality stylized animation cinema 3D render, soft bevels and rounded forms, saturated moody deep indigo and warm red-orange, strong golden rim lighting, bounce light, warm amber pools of light, softly out of focus bokeh. A row of midnight teal blue cloth noren curtains decorated with delicate pale blue concentric Japanese wave patterns across the upper middle area. Two large luminous ribbed vermilion paper lanterns with black caps near left and right outer edges, dark wooden exposed beams, neatly stocked warmly lit shelves with stacks of pretty blue porcelain bowls, ceramic sake bottles and jars, hanging utensils, wooden slat window showing blue night beyond, softly lit steam. Center somewhat darker in shadow. Bottom 15% dark brown horizontal empty wood counter. Balanced, rich and inviting. No characters, no subject in foreground, no tofu, no logos, no typography or letters, no signage, no UI. Edge to edge background only.
+Mọi mô hình và ảnh trong game được tạo bằng mã, không dùng model, texture hay ảnh tải về. Cần Blender 5.3 trong `PATH`.
+
+| Kết quả | Nguồn | Lệnh tạo lại |
+| --- | --- | --- |
+| `public/kitchen/` | [tools/kitchen.py](tools/kitchen.py) | `blender -b -P tools/kitchen.py` |
+| `public/chef.glb` | [tools/chef.py](tools/chef.py) | `blender -b -P tools/chef.py -- --work THU_MUC_TAM --out public/chef.glb --blend art/Chef.blend` |
+| `public/soup.webp`, `public/soup-tall.webp` | [tools/soup.py](tools/soup.py) | xem phần đầu của tệp |
+
+Mã là bản gốc. Các lệnh trên cũng ghi cảnh Blender vào `art/*.blend` để xem và chỉnh thử. Những tệp này không nằm trong git.
+
+- **Gian bếp:** ánh sáng nướng sẵn bằng Cycles vào lightmap và màu đỉnh, phản chiếu tính lúc chạy từ hai ảnh toàn cảnh cũng nướng sẵn. Đồ trên bàn là các mesh `Prop_*` riêng vì bị cắt đôi trong lúc chơi.
+- **Đầu bếp:** đầu, tay và mũ tạc bằng trường khoảng cách, áo mô phỏng vải, da và vải có ảnh màu, pháp tuyến, độ nhám riêng. Nhân vật là thiết kế riêng của dự án.
+- **Chữ số và tên game:** đường SVG trong [src/glyphs.ts](src/glyphs.ts).
+
+Xem nhanh một thời điểm bất kỳ trong ván, với server `npx vite --mode e2e --host 127.0.0.1 --port 5190 --strictPort` đang chạy:
+
+```sh
+node tools/shot.mjs /tmp/a.jpg 40.8
+```
+
+## Bản cũ
+
+Bản 1.0.0 với phông nền ImageGen nằm ở commit `75a2d1f`. Game hiện tại không dùng các tệp đó.

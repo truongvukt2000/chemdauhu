@@ -1,7 +1,7 @@
 {
   "name": "tofu-dash",
   "version": "1.0.0",
-  "description": "TOFU DASH – Cuộc đào tẩu của đậu phụ",
+  "description": "TOFU DASH – Ba mét tới đầu bếp. Trò chơi né dao 3D trên trình duyệt",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite",
@@ -13,9 +13,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@fontsource/baloo-2": "^6.0.3",
     "@fontsource/be-vietnam-pro": "^6.0.2",
-    "@fontsource/lilita-one": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
